@@ -3,136 +3,226 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sera Product Reseller - রিসেলার তথ্য সম্পূর্ণ করুন</title>
-    <!-- SEO Strategy: Since this is an authenticated private page, it should not be indexed by search engines. -->
+    <title>Sera Product Reseller — রিসেলার তথ্য সম্পূর্ণ করুন</title>
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#ff6a00">
+    <meta name="theme-color" content="#FF6A00">
     <link rel="icon" type="image/png" href="https://seraproduct.com/photo/logo.png">
-    
+
     <!-- Open Graph -->
-    <meta property="og:title" content="Sera Product Reseller - তথ্য সম্পূর্ণ করুন">
+    <meta property="og:title" content="Sera Product Reseller — রিসেলার তথ্য সম্পূর্ণ করুন">
     <meta property="og:image" content="https://seraproduct.com/photo/facebook-preview.png">
-    
+
+    <!-- Google Fonts: Hind Siliguri & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="next-signup.css">
 </head>
 <body>
     <header class="main-header">
         <div class="header-content">
-            <img src="https://seraproduct.com/photo/header.png" alt="Sera Product Logo" class="logo">
-            <h1 class="header-title">SERA PRODUCT RESELLER</h1>
+            <a href="https://seraproduct.com" class="brand-link" aria-label="Sera Product Home">
+                <img src="https://seraproduct.com/photo/header.png" alt="Sera Product Logo" class="logo">
+                <span class="header-title">SERA PRODUCT</span>
+            </a>
+            <span class="header-badge">রিসেলার নিবন্ধন</span>
         </div>
     </header>
 
     <main class="container">
-        <!-- Main Loading State while checking Auth -->
-        <div id="page-loader" class="page-loader">
+        <!-- Auth & Registration Check Loader -->
+        <div id="page-loader" class="page-loader" role="status" aria-live="polite">
             <div class="spinner"></div>
-            <p>আপনার তথ্য যাচাই করা হচ্ছে...</p>
+            <p class="loader-title">আপনার তথ্য যাচাই করা হচ্ছে...</p>
+            <p class="loader-subtitle">অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করুন</p>
         </div>
 
-        <div class="auth-card hidden" id="registration-card">
-            <h2>রিসেলার তথ্য সম্পূর্ণ করুন</h2>
-            <p class="subtitle">নিচের সকল তথ্য সঠিকভাবে পূরণ করুন</p>
-            
-            <form id="details-form">
-                <div class="form-group">
-                    <label for="name">পুরো নাম</label>
-                    <p class="instruction">NID কার্ড অনুযায়ী আপনার পুরো নাম লিখুন</p>
-                    <input type="text" id="name" name="name" placeholder="যেমন: মো: শাহিদ ইসলাম" required>
-                </div>
+        <!-- Main Registration Card -->
+        <section class="auth-card hidden" id="registration-card" aria-labelledby="form-heading">
+            <div class="card-header">
+                <div class="free-badge">সম্পূর্ণ ফ্রি রেজিস্ট্রেশন</div>
+                <h1 id="form-heading">রিসেলার তথ্য সম্পূর্ণ করুন</h1>
+                <p class="subtitle">আপনার রিসেলার একাউন্ট সক্রিয় করতে নিচের তথ্যগুলো সঠিকভাবে প্রদান করুন</p>
+            </div>
 
-                <div class="form-group">
-                    <label for="phone">মোবাইল নাম্বার</label>
-                    <input type="tel" id="phone" name="phone" placeholder="যেমন: 01712345678" pattern="^01[3-9]\d{8}$" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="whatsApp">হোয়াটসঅ্যাপ নাম্বার</label>
-                    <input type="tel" id="whatsApp" name="whatsApp" placeholder="যেমন: 01712345678" pattern="^01[3-9]\d{8}$" required>
-                </div>
-
-                <!-- Referral Code Section -->
-                <div class="form-group" id="referral-group">
-                    <label for="referralCode">রেফারেন্স কোড (অপশনাল)</label>
-                    <input type="text" id="referralCode" name="referralCode" placeholder="রেফার কোড থাকলে দিন">
-                    <small id="referral-status" class="ref-status"></small>
-                </div>
-
-                <!-- NID Upload Section -->
-                <div class="upload-section">
-                    <h3>NID ভেরিফিকেশন</h3>
-                    
-                    <div class="form-group">
-                        <label for="nidFront">NID কার্ডের সামনের ছবি</label>
-                        <input type="file" id="nidFront" name="nidFront" accept="image/jpeg, image/png, image/webp" required>
-                        <div class="file-preview" id="previewFront"></div>
-                    </div>
+            <form id="details-form" novalidate>
+                <!-- Section 1: Personal Information -->
+                <div class="form-section">
+                    <h2 class="section-title">ব্যক্তিগত তথ্য</h2>
 
                     <div class="form-group">
-                        <label for="nidBack">NID কার্ডের পেছনের ছবি</label>
-                        <input type="file" id="nidBack" name="nidBack" accept="image/jpeg, image/png, image/webp" required>
-                        <div class="file-preview" id="previewBack"></div>
+                        <label for="name">পুরো নাম <span class="required-star">*</span></label>
+                        <input type="text" id="name" name="name" placeholder="আপনার NID অনুযায়ী পুরো নাম লিখুন" autocomplete="name" required>
+                        <span class="field-error" id="error-name"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phone">মোবাইল নাম্বার <span class="required-star">*</span></label>
+                            <input type="tel" id="phone" name="phone" placeholder="01712345678" inputmode="numeric" maxlength="11" autocomplete="tel" required>
+                            <span class="field-error" id="error-phone"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="whatsApp">হোয়াটসঅ্যাপ নাম্বার <span class="required-star">*</span></label>
+                            <input type="tel" id="whatsApp" name="whatsApp" placeholder="01712345678" inputmode="numeric" maxlength="11" required>
+                            <span class="field-error" id="error-whatsApp"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="referral-group">
+                        <label for="referralCode">রেফারেন্স কোড (ঐচ্ছিক)</label>
+                        <div class="input-with-spinner">
+                            <input type="text" id="referralCode" name="referralCode" placeholder="রেফারেল কোড থাকলে লিখুন" autocomplete="off">
+                            <span class="input-spinner hidden" id="referral-spinner"></span>
+                        </div>
+                        <small id="referral-status" class="ref-status" aria-live="polite"></small>
                     </div>
                 </div>
 
-                <!-- Payment Notice -->
-                <div class="payment-notice" id="payment-notice-box">
-                    <div class="notice-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                <!-- Section 2: NID Verification -->
+                <div class="form-section">
+                    <h2 class="section-title">NID ভেরিফিকেশন</h2>
+                    <p class="section-desc">স্পষ্ট ও পরিষ্কার ছবি আপলোড করুন (সর্বোচ্চ ৫ মেগাবাইট, JPG/PNG/WebP)</p>
+
+                    <div class="upload-grid">
+                        <!-- NID Front -->
+                        <div class="form-group">
+                            <label for="nidFront">NID কার্ডের সামনের ছবি <span class="required-star">*</span></label>
+                            <div class="upload-box" id="dropzone-front">
+                                <input type="file" id="nidFront" name="nidFront" accept="image/jpeg,image/jpg,image/png,image/webp" class="file-input-hidden" required>
+                                <div class="upload-placeholder" id="placeholder-front">
+                                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                    <span class="upload-cta">ছবি নির্বাচন করুন</span>
+                                    <span class="upload-hint">সামনের অংশ (Front Side)</span>
+                                </div>
+                                <div class="preview-container hidden" id="preview-container-front">
+                                    <img id="preview-img-front" src="" alt="NID Front Preview" class="preview-image">
+                                    <div class="file-meta">
+                                        <span class="file-name" id="file-name-front"></span>
+                                        <span class="file-size" id="file-size-front"></span>
+                                    </div>
+                                    <div class="preview-actions">
+                                        <button type="button" class="btn-secondary-sm" id="replace-front">পরিবর্তন করুন</button>
+                                        <button type="button" class="btn-danger-sm" id="remove-front">মুছে ফেলুন</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="field-error" id="error-nidFront"></span>
+                        </div>
+
+                        <!-- NID Back -->
+                        <div class="form-group">
+                            <label for="nidBack">NID কার্ডের পেছনের ছবি <span class="required-star">*</span></label>
+                            <div class="upload-box" id="dropzone-back">
+                                <input type="file" id="nidBack" name="nidBack" accept="image/jpeg,image/jpg,image/png,image/webp" class="file-input-hidden" required>
+                                <div class="upload-placeholder" id="placeholder-back">
+                                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                    <span class="upload-cta">ছবি নির্বাচন করুন</span>
+                                    <span class="upload-hint">পেছনের অংশ (Back Side)</span>
+                                </div>
+                                <div class="preview-container hidden" id="preview-container-back">
+                                    <img id="preview-img-back" src="" alt="NID Back Preview" class="preview-image">
+                                    <div class="file-meta">
+                                        <span class="file-name" id="file-name-back"></span>
+                                        <span class="file-size" id="file-size-back"></span>
+                                    </div>
+                                    <div class="preview-actions">
+                                        <button type="button" class="btn-secondary-sm" id="replace-back">পরিবর্তন করুন</button>
+                                        <button type="button" class="btn-danger-sm" id="remove-back">মুছে ফেলুন</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="field-error" id="error-nidBack"></span>
+                        </div>
                     </div>
-                    <div class="notice-text" id="notice-text-content">
-                        <strong>জরুরী নোটিশ:</strong> <span class="bkash-highlight">01615615260</span> এই নাম্বারে বিকাশে <span id="fee-amount">১০০ টাকা</span> পাঠান। টাকা পাঠানোর পর পাওয়া ট্রাঞ্জেকশন আইডি লিখুন। নোট: টাকা না পাঠালে একাউন্ট এক্টিভ এবং ভেরিফাইড করা হবে না ❌
+                </div>
+
+                <!-- Section 3: Terms & Privacy Policy Consent -->
+                <div class="consent-box">
+                    <div class="consent-row">
+                        <input type="checkbox" id="consentCheckbox" name="consentCheckbox" class="consent-checkbox">
+                        <label for="consentCheckbox" class="consent-label">
+                            আমি এই প্লাটফর্মের <button type="button" class="policy-link" data-policy="terms">নীতিমালা</button> ও <button type="button" class="policy-link" data-policy="privacy">প্রাইভেসি পলিসি</button> পড়েছি। এতএব, আমি একাউন্ট খোলার জন্য আগ্রহী!
+                        </label>
                     </div>
+                    <span class="field-error" id="error-consent"></span>
                 </div>
 
-                <div class="form-group">
-                    <label for="sendMoneyNumber">যে নাম্বার থেকে টাকা পাঠানো হয়েছে</label>
-                    <input type="tel" id="sendMoneyNumber" name="sendMoneyNumber" placeholder="আপনার বিকাশ নাম্বার" pattern="^01[3-9]\d{8}$" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="transectionId">ট্রাঞ্জেকশন আইডি</label>
-                    <input type="text" id="transectionId" name="transectionId" placeholder="যেমন: 9KX7Y2Z123" required>
-                </div>
-
-                <button type="submit" class="primary-btn" id="submit-details-btn">
+                <!-- Submit Button -->
+                <button type="submit" class="primary-btn" id="submit-details-btn" disabled>
                     <span class="btn-text">একাউন্ট তৈরি করুন</span>
-                    <span class="loader hidden"></span>
+                    <span class="loader hidden" id="btn-loader"></span>
                 </button>
             </form>
-        </div>
+        </section>
     </main>
-<!-- Footer -->
-<div id="footer-container">
-    <div class="footer-loading" aria-label="ফুটার লোড হচ্ছে">
-        ফুটার লোড হচ্ছে...
+
+    <!-- Dynamic Footer -->
+    <div id="footer-container">
+        <div class="footer-loading" aria-label="ফুটার লোড হচ্ছে">
+            ফুটার লোড হচ্ছে...
+        </div>
     </div>
-</div>
-    <!-- Custom Modal -->
-    <div id="custom-modal" class="modal-overlay hidden">
+
+    <!-- Policy Overlay (Terms & Privacy Policy) -->
+    <div id="policy-overlay" class="policy-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="policy-modal-title">
+        <div class="policy-dialog">
+            <div class="policy-header">
+                <h3 id="policy-modal-title">নীতিমালা</h3>
+                <button type="button" class="policy-close-btn" id="close-policy-btn" aria-label="বন্ধ করুন">&times;</button>
+            </div>
+            <div class="policy-body">
+                <div id="policy-loader" class="policy-loader">
+                    <div class="spinner"></div>
+                    <p>তথ্য লোড হচ্ছে...</p>
+                </div>
+                <div id="policy-error" class="policy-error hidden">
+                    <p>পেজটি লোড করা সম্ভব হয়নি। অনুগ্রহ করে ইন্টারনেট সংযোগ পরীক্ষা করুন অথবা নতুন ট্যাবে দেখুন।</p>
+                    <a id="policy-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary-sm">নতুন ট্যাবে খুলুন</a>
+                </div>
+                <iframe id="policy-iframe" title="Policy Document" class="policy-iframe hidden"></iframe>
+            </div>
+            <div class="policy-footer">
+                <button type="button" class="primary-btn policy-done-btn" id="done-policy-btn">বন্ধ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reusable Status / Error / Notification Modal -->
+    <div id="custom-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal-content">
-            <div class="modal-header">
+            <div class="modal-header" id="modal-header">
                 <h3 id="modal-title">বার্তা</h3>
-                <button class="close-modal" aria-label="Close">&times;</button>
+                <button type="button" class="close-modal" id="modal-x-btn" aria-label="Close">&times;</button>
             </div>
             <div class="modal-body">
                 <p id="modal-message"></p>
-                <div id="upload-progress-container" class="hidden">
-                    <div class="progress-text">ছবি আপলোড হচ্ছে...</div>
+                <div id="upload-progress-container" class="progress-wrapper hidden">
+                    <div class="progress-text" id="progress-status-text">ছবি আপলোড হচ্ছে...</div>
                     <div class="progress-bar"><div class="progress-fill"></div></div>
                 </div>
                 <details class="error-details hidden" id="modal-details-container">
-                    <summary>Technical Error (বিস্তারিত)</summary>
+                    <summary>টেকনিক্যাল বিস্তারিত</summary>
                     <pre id="modal-details"></pre>
                 </details>
             </div>
-            <div class="modal-footer">
-                <button class="primary-btn close-modal-btn">ঠিক আছে</button>
+            <div class="modal-footer" id="modal-footer-actions">
+                <button type="button" class="btn-secondary hidden" id="modal-retry-btn">পুনরায় চেষ্টা করুন</button>
+                <button type="button" class="primary-btn close-modal-btn" id="modal-ok-btn">ঠিক আছে</button>
             </div>
         </div>
     </div>
 
-    <!-- Firebase SDK (Modular) -->
     <script type="module" src="next-signup.js"></script>
 </body>
 </html>
