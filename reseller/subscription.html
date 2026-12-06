@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>সাবস্ক্রিপশন ম্যানেজমেন্ট | Sera Product Reseller</title>
+  <meta name="description" content="Sera Product Reseller-এর প্রিমিয়াম সাবস্ক্রিপশন প্ল্যান বেছে নিন এবং আপনার রিসেলার ব্যবসা পরিচালনা করুন।" />
+
+  <!-- Google Fonts: Hind Siliguri (Bangla) & Inter (English) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="subscription.css" />
+</head>
+<body>
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Top Navigation / Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-logo" aria-label="Sera Product মূল পেজ">
+        <img src="https://seraproduct.com/photo/logo.png" alt="Sera Product Reseller Logo" class="logo-img" />
+      </a>
+
+      <nav class="header-actions" aria-label="প্রাথমিক নেভিগেশন">
+        <a href="/" class="btn-ghost-nav">মূল পেজ</a>
+        <div id="header-balance-pill" class="header-balance-pill hidden" aria-live="polite">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+          </svg>
+          <span class="balance-label">ব্যালেন্স:</span>
+          <span id="header-balance-value" class="balance-amount">৳০</span>
+        </div>
+        <a href="/login" id="header-login-btn" class="btn-header-primary hidden">লগিন করুন</a>
+        <a href="/dashboard" id="header-dashboard-btn" class="btn-header-primary hidden">ড্যাশবোর্ড</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <!-- Page Introduction / Hero Section -->
+      <section class="hero-section">
+        <div class="hero-badge">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+          <span>Sera Product Reseller</span>
+        </div>
+        <h1 class="hero-title">প্রিমিয়াম সাবস্ক্রিপশন ম্যানেজমেন্ট</h1>
+        <p class="hero-subtitle">
+          আপনার রিসেলার ব্যবসার জন্য উপযুক্ত সাবস্ক্রিপশন প্ল্যান নির্বাচন করুন এবং অর্ডার, পণ্য ও ড্যাশবোর্ড ব্যবস্থাপনা নিরবচ্ছিন্নভাবে পরিচালনা করুন।
+        </p>
+      </section>
+
+      <!-- Email Verification Section (Shown when logged in & email NOT verified) -->
+      <section id="email-verification-section" class="verification-card hidden" aria-live="polite">
+        <div class="verification-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+          </svg>
+        </div>
+        <div class="verification-body">
+          <div class="verification-header-row">
+            <span class="status-pill status-pill-warning">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <span>ইমেইল ভেরিফিকেশন স্ট্যাটাস: ভেরিফাইড নয়</span>
+            </span>
+          </div>
+          <h2 class="verification-title">আপনার ইমেইল ঠিকানা ভেরিফাই করুন</h2>
+          <p class="verification-desc">
+            সাবস্ক্রিপশন কেনার আগে আপনার অ্যাকাউন্ট সুরক্ষিত রাখতে ইমেইল ভেরিফাই করা আবশ্যক। নিচের বাটনে ক্লিক করে ভেরিফিকেশন লিংক পাঠান এবং ইনবক্স থেকে ইমেইলটি ভেরিফাই করুন।
+            <br />
+            <span class="verification-email-label">আপনার ইমেইল:</span>
+            <strong id="verification-email-address" class="verification-email"></strong>
+          </p>
+          <div class="verification-actions">
+            <button type="button" id="send-verification-btn" class="btn-primary">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+              <span id="send-verification-btn-text">ভেরিফিকেশন ইমেইল পাঠান</span>
+            </button>
+            <button type="button" id="check-verified-btn" class="btn-outline">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span id="check-verified-btn-text">আমি ইমেইল ভেরিফাই করেছি</span>
+            </button>
+          </div>
+          <p id="verification-hint" class="verification-hint hidden"></p>
+        </div>
+      </section>
+
+      <!-- Current Subscription & Balance Dashboard (Shown when logged in, verified & reseller doc exists) -->
+      <section id="subscription-status-section" class="status-dashboard hidden" aria-live="polite">
+        <div id="status-skeleton" class="status-skeleton hidden">
+          <div class="skeleton-box skeleton-status-card"></div>
+          <div class="skeleton-box skeleton-balance-card"></div>
+        </div>
+
+        <div id="status-content" class="status-grid hidden">
+          <!-- Current Subscription Status Card -->
+          <div class="dashboard-card subscription-info-card">
+            <div class="card-top-row">
+              <div>
+                <span class="card-eyebrow">বর্তমান সাবস্ক্রিপশন স্ট্যাটাস</span>
+                <h2 class="card-heading">আপনার সাবস্ক্রিপশনের অবশিষ্ট মেয়াদ</h2>
+              </div>
+              <span id="subscription-status-badge" class="status-pill">যাচাই করা হচ্ছে</span>
+            </div>
+
+            <!-- Active Subscription Details -->
+            <div id="active-subscription-details" class="active-details hidden">
+              <div class="meta-stats-row">
+                <div class="meta-stat">
+                  <span class="meta-label">মেয়াদ শেষ হওয়ার তারিখ</span>
+                  <strong id="subscription-expiry-date" class="meta-value">-</strong>
+                </div>
+                <div class="meta-stat">
+                  <span class="meta-label">অবশিষ্ট সময়</span>
+                  <strong id="subscription-days-left" class="meta-value">-</strong>
+                </div>
+              </div>
+
+              <div class="countdown-grid" aria-label="লাইভ কাউন্টডাউন">
+                <div class="countdown-unit">
+                  <span id="cd-days" class="cd-number">০০</span>
+                  <span class="cd-label">দিন</span>
+                </div>
+                <div class="countdown-unit">
+                  <span id="cd-hours" class="cd-number">০০</span>
+                  <span class="cd-label">ঘণ্টা</span>
+                </div>
+                <div class="countdown-unit">
+                  <span id="cd-minutes" class="cd-number">০০</span>
+                  <span class="cd-label">মিনিট</span>
+                </div>
+                <div class="countdown-unit">
+                  <span id="cd-seconds" class="cd-number">০০</span>
+                  <span class="cd-label">সেকেন্ড</span>
+                </div>
+              </div>
+
+              <p class="extension-note">
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="16" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12.01" y2="8" />
+                </svg>
+                <span>নতুন কোনো প্ল্যান কিনলে আপনার বর্তমান মেয়াদের সাথে নতুন মেয়াদ স্বয়ংক্রিয়ভাবে যুক্ত হয়ে মেয়াদ বৃদ্ধি পাবে।</span>
+              </p>
+            </div>
+
+            <!-- Inactive / Expired Subscription Message -->
+            <div id="inactive-subscription-details" class="inactive-details hidden">
+              <div class="empty-state-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </div>
+              <p id="inactive-subscription-message" class="inactive-message">
+                আপনার কোনো সক্রিয় সাবস্ক্রিপশন নেই
+              </p>
+              <p class="inactive-subtext">নিচের যেকোনো প্ল্যান নির্বাচন করে এখনই আপনার রিসেলার সাবস্ক্রিপশন সক্রিয় করুন।</p>
+            </div>
+          </div>
+
+          <!-- Current Balance Card -->
+          <div class="dashboard-card balance-info-card">
+            <div class="card-top-row">
+              <div>
+                <span class="card-eyebrow">রিসেলার ওয়ালেট</span>
+                <h2 class="card-heading">উপলব্ধ ব্যালেন্স</h2>
+              </div>
+              <div class="wallet-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+                  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+                </svg>
+              </div>
+            </div>
+            <div class="balance-display">
+              <span id="reseller-balance-display" class="balance-big">৳০</span>
+            </div>
+            <p class="balance-note">প্রতিটি প্ল্যানের কার্ডে আপনার বর্তমান ব্যালেন্স অনুযায়ী ক্রয়যোগ্যতা স্বয়ংক্রিয়ভাবে প্রদর্শিত হচ্ছে।</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Guest Notice Banner (Shown when user is NOT logged in) -->
+      <section id="guest-notice-banner" class="guest-banner hidden" aria-live="polite">
+        <div class="guest-banner-left">
+          <div class="guest-banner-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="3" y2="12" />
+            </svg>
+          </div>
+          <div class="guest-banner-text">
+            <strong>আপনি বর্তমানে লগিন করা অবস্থায় নেই</strong>
+            <span>সব সাবস্ক্রিপশন প্ল্যান ও মূল্য দেখতে পারবেন। যেকোনো প্ল্যান কিনতে অনুগ্রহ করে লগিন করুন।</span>
+          </div>
+        </div>
+        <a href="/login" class="btn-primary btn-sm">লগিন করুন</a>
+      </section>
+
+      <!-- Subscription Plans Grid -->
+      <section class="pricing-section" aria-labelledby="pricing-section-title">
+        <div class="section-header">
+          <h2 id="pricing-section-title" class="section-title">সাবস্ক্রিপশন প্ল্যানসমূহ</h2>
+          <p class="section-subtitle">১ মাস থেকে ১২ মাস পর্যন্ত নমনীয় রিসেলার সাবস্ক্রিপশন প্যাকেজ (প্রতি মাস ৩০ দিন হিসেবে গণনা)</p>
+        </div>
+
+        <!-- Skeleton Loading State -->
+        <div id="pricing-skeleton-grid" class="pricing-grid" aria-label="সাবস্ক্রিপশন মূল্য লোড হচ্ছে"></div>
+
+        <!-- Error State -->
+        <div id="pricing-error-state" class="error-state-card hidden" role="alert">
+          <div class="error-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+          </div>
+          <h3 class="error-state-title">সাবস্ক্রিপশন মূল্য লোড করা যায়নি</h3>
+          <p id="pricing-error-message" class="error-state-desc">Firestore থেকে মূল্য তালিকা লোড করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।</p>
+          <button type="button" id="retry-prices-btn" class="btn-primary">পুনরায় চেষ্টা করুন</button>
+        </div>
+
+        <!-- Dynamic Pricing Cards -->
+        <div id="pricing-cards-grid" class="pricing-grid hidden"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Remote Footer Container with Loading Skeleton -->
+  <div id="footer-wrapper" class="footer-wrapper">
+    <div id="footer-skeleton" class="footer-skeleton">
+      <div class="container">
+        <div class="skeleton-box skeleton-footer-bar"></div>
+      </div>
+    </div>
+    <div id="footer-container" class="hidden"></div>
+  </div>
+
+  <!-- Purchase Confirmation Modal -->
+  <div id="purchase-confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="confirm-modal-title" class="modal-title">সাবস্ক্রিপশন ক্রয় নিশ্চিত করুন</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="purchase-confirm-modal" aria-label="মোডাল বন্ধ করুন">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="summary-list">
+          <div class="summary-row">
+            <span class="summary-label">নির্বাচিত প্ল্যান</span>
+            <strong id="confirm-plan-duration" class="summary-value">-</strong>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">সাবস্ক্রিপশন মূল্য</span>
+            <strong id="confirm-plan-price" class="summary-value price-highlight">-</strong>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-row">
+            <span class="summary-label">বর্তমান ব্যালেন্স</span>
+            <strong id="confirm-current-balance" class="summary-value">-</strong>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">ক্রয়ের পর অবশিষ্ট ব্যালেন্স</span>
+            <strong id="confirm-remaining-balance" class="summary-value text-success">-</strong>
+          </div>
+          <div class="summary-divider"></div>
+          <div id="confirm-current-expiry-row" class="summary-row hidden">
+            <span class="summary-label">বর্তমান মেয়াদ শেষ</span>
+            <strong id="confirm-current-expiry" class="summary-value">-</strong>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">সম্ভাব্য নতুন মেয়াদ</span>
+            <strong id="confirm-estimated-expiry" class="summary-value text-success">-</strong>
+          </div>
+        </div>
+        <p class="modal-security-note">
+          ব্যালেন্স কর্তন এবং মেয়াদ বৃদ্ধি একই Firestore Atomic Transaction-এর মাধ্যমে সম্পন্ন হবে।
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancel-purchase-btn" class="btn-outline" data-close-modal="purchase-confirm-modal">বাতিল করুন</button>
+        <button type="button" id="confirm-purchase-btn" class="btn-primary">
+          <span id="confirm-purchase-btn-text">নিশ্চিত করুন ও সাবস্ক্রিপশন কিনুন</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Insufficient Balance Modal -->
+  <div id="insufficient-balance-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="balance-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="balance-modal-title" class="modal-title text-danger">অপর্যাপ্ত ব্যালেন্স</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="insufficient-balance-modal" aria-label="মোডাল বন্ধ করুন">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-status-icon modal-icon-danger" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="15" y1="9" x2="9" y2="15" />
+            <line x1="9" y1="9" x2="15" y2="15" />
+          </svg>
+        </div>
+        <p class="modal-center-desc">এই সাবস্ক্রিপশন প্ল্যানটি কেনার জন্য আপনার রিসেলার অ্যাকাউন্টে পর্যাপ্ত ব্যালেন্স নেই।</p>
+        <div class="summary-list">
+          <div class="summary-row">
+            <span class="summary-label">প্রয়োজনীয় পরিমাণ</span>
+            <strong id="error-required-balance" class="summary-value">-</strong>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">উপলব্ধ ব্যালেন্স</span>
+            <strong id="error-current-balance" class="summary-value">-</strong>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">অতিরিক্ত প্রয়োজন</span>
+            <strong id="error-shortfall-balance" class="summary-value text-danger">-</strong>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" data-close-modal="insufficient-balance-modal">বন্ধ করুন</button>
+        <a href="/deposit" class="btn-primary">ব্যালেন্স যোগ করুন</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Purchase Success Modal -->
+  <div id="purchase-success-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="success-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="success-modal-title" class="modal-title text-success">সাবস্ক্রিপশন সফলভাবে সক্রিয় হয়েছে</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="purchase-success-modal" aria-label="মোডাল বন্ধ করুন">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-status-icon modal-icon-success" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+        <p class="modal-center-desc">আপনার সাবস্ক্রিপশন ক্রয় সম্পন্ন হয়েছে এবং অ্যাকাউন্টের মেয়াদ আপডেট করা হয়েছে।</p>
+        <div class="summary-list">
+          <div class="summary-row">
+            <span class="summary-label">ক্রয়কৃত প্ল্যান</span>
+            <strong id="success-plan-name" class="summary-value">-</strong>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">কর্তনকৃত মূল্য</span>
+            <strong id="success-amount-deducted" class="summary-value">-</strong>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">নতুন ব্যালেন্স</span>
+            <strong id="success-new-balance" class="summary-value">-</strong>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">নতুন মেয়াদ শেষ</span>
+            <strong id="success-new-expiry" class="summary-value text-success">-</strong>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-primary btn-full" data-close-modal="purchase-success-modal">ঠিক আছে</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Client SDKs (Compat) — Uses existing Firebase project initialization -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+<!-- তোমার ম্যানুয়াল config - init.js না থাকলেও চলবো -->
+<script>
+  window.firebaseConfig = {
+  apiKey: "AIzaSyBRSt2aoSJ-lumYAWGAXE6ncui7__TqJ4E",
+  authDomain: "sera-product.firebaseapp.com",
+  projectId: "sera-product",
+  storageBucket: "sera-product.firebasestorage.app",
+  messagingSenderId: "516762224598",
+  appId: "1:516762224598:web:b6a571f355a8a4a97c0677",
+  measurementId: "G-RLMWH43FXX"
+};
+
+</script>
+
+<script src="/__/firebase/init.js" defer onerror="void 0"></script>
+
+  <!-- Subscription Controller -->
+  <script src="subscription.js" defer></script>
+</body>
+</html>
