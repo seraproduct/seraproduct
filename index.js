@@ -1,15 +1,14 @@
-
 /* ==========================================
    FIREBASE CONFIGURATION & INITIALIZATION
    ========================================== */
 const firebaseConfig = {
-    apiKey: "AIzaSyBRSt2aoSJ-lumYAWGAXE6ncui7__TqJ4E",
-    authDomain: "sera-product.firebaseapp.com",
-    projectId: "sera-product",
-    storageBucket: "sera-product.firebasestorage.app",
-    messagingSenderId: "516762224598",
-    appId: "1:516762224598:web:b6a571f355a8a4a97c0677",
-    measurementId: "G-RLMWH43FXX"
+  apiKey: "AIzaSyBRSt2aoSJ-lumYAWGAXE6ncui7__TqJ4E",
+  authDomain: "sera-product.firebaseapp.com",
+  projectId: "sera-product",
+  storageBucket: "sera-product.firebasestorage.app",
+  messagingSenderId: "516762224598",
+  appId: "1:516762224598:web:b6a571f355a8a4a97c0677",
+  measurementId: "G-RLMWH43FXX"
 };
 
 if (!firebase.apps.length) {
@@ -17,6 +16,16 @@ if (!firebase.apps.length) {
 }
 
 const db = firebase.firestore();
+
+/* ==========================================
+   CONSTANTS & PAGINATION LIMITS
+   ========================================== */
+const CATEGORY_PAGE_SIZE = 6;
+const PRODUCT_PAGE_SIZE = 12;
+const YT_PAGE_SIZE = 4;
+const BANNER_LIMIT = 3;
+const BANNER_INTERVAL_MS = 4000;
+const FOOTER_URL = 'https://seraproduct.com/footer.html';
 
 /* ==========================================
    DOM ELEMENTS & STATE
@@ -57,10 +66,21 @@ let hasMoreCategories = true;
 let isYtFetching = false;
 let hasMoreYtVideos = true;
 
+let isBannerFetching = false;
+
+const loadedCategoryIds = new Set();
+const loadedProductIds = new Set();
+const loadedYtVideoIds = new Set();
+const loadedBannerIds = new Set();
+
 let bannerSlidesCount = 0;
 let currentBannerIndex = 0;
 let bannerInterval = null;
 let bannerEventsInitialized = false;
+
+let productObserver = null;
+let scrollFallbackHandler = null;
+let infiniteScrollInitialized = false;
 let appInitialized = false;
 
 /* ==========================================
@@ -76,6 +96,18 @@ function escapeHtml(value) {
     })[char]);
 }
 
+function logFirestoreError(context, error) {
+    if (error && error.code === 'permission-denied') {
+        console.error(
+            `[${context}] Firestore permission denied:`,
+            error.message,
+            error
+        );
+    } else {
+        console.error(`[${context}] Error:`, error);
+    }
+}
+
 function showMessage(container, message, color = '#777') {
     if (!container) return;
 
@@ -87,9 +119,45 @@ function showMessage(container, message, color = '#777') {
     `;
 }
 
+function createRetryBox(className, messageText, onRetry) {
+    const errorBox = document.createElement('div');
+    if (className) errorBox.className = className;
+    errorBox.style.cssText =
+        'grid-column:1/-1;text-align:center;padding:20px;';
+
+    const message = document.createElement('p');
+    message.style.color = '#e53935';
+    message.textContent = messageText;
+
+    const retryBtn = document.createElement('button');
+    retryBtn.className = 'btn-load-more';
+    retryBtn.type = 'button';
+    retryBtn.textContent = 'পুনরায় চেষ্টা করুন';
+
+    retryBtn.addEventListener('click', () => {
+        errorBox.remove();
+        onRetry();
+    });
+
+    errorBox.append(message, retryBtn);
+    return errorBox;
+}
+
 function setLoaderVisible(visible) {
     if (infiniteLoader) {
         infiniteLoader.style.display = visible ? 'flex' : 'none';
+    }
+}
+
+function cleanupInfiniteScroll() {
+    if (productObserver) {
+        productObserver.disconnect();
+        productObserver = null;
+    }
+
+    if (scrollFallbackHandler) {
+        window.removeEventListener('scroll', scrollFallbackHandler);
+        scrollFallbackHandler = null;
     }
 }
 
@@ -116,16 +184,14 @@ if (drawerOverlay) {
 }
 
 /* ==========================================
-   FOOTER LOADER
+   FOOTER LOADER (STEP 5)
    ========================================== */
 async function loadFooter() {
     const footerContainer = document.getElementById('footerContainer');
     if (!footerContainer) return;
 
     try {
-        const response = await fetch(
-            'https://seraproduct.com/footer.html'
-        );
+        const response = await fetch(FOOTER_URL);
 
         if (!response.ok) {
             throw new Error(`Footer HTTP error: ${response.status}`);
@@ -138,7 +204,7 @@ async function loadFooter() {
 }
 
 /* ==========================================
-   BANNER CAROUSEL
+   BANNER CAROUSEL (STEP 4)
    Banner auto-slide remains enabled
    ========================================== */
 function initBannerCarousel() {
@@ -163,7 +229,6 @@ function initBannerCarousel() {
 
     for (let i = 0; i < bannerSlidesCount; i++) {
         const dot = document.createElement('div');
-
         dot.className =
             `banner-dot ${i === currentBannerIndex ? 'active' : ''}`;
 
@@ -176,8 +241,24 @@ function initBannerCarousel() {
     if (!bannerEventsInitialized) {
         bannerTrack.addEventListener('mouseenter', stopBannerAutoSlide);
         bannerTrack.addEventListener('mouseleave', startBannerAutoSlide);
-        bannerTrack.addEventListener('touchstart', stopBannerAutoSlide);
-        bannerTrack.addEventListener('touchend', startBannerAutoSlide);
+        bannerTrack.addEventListener(
+            'touchstart',
+            stopBannerAutoSlide,
+            { passive: true }
+        );
+        bannerTrack.addEventListener(
+            'touchend',
+            startBannerAutoSlide,
+            { passive: true }
+        );
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                stopBannerAutoSlide();
+            } else {
+                startBannerAutoSlide();
+            }
+        });
 
         bannerEventsInitialized = true;
     }
@@ -210,11 +291,11 @@ function updateBannerDots() {
 function startBannerAutoSlide() {
     stopBannerAutoSlide();
 
-    if (bannerSlidesCount <= 1) return;
+    if (bannerSlidesCount <= 1 || document.hidden) return;
 
     bannerInterval = setInterval(() => {
         goToBanner(currentBannerIndex + 1);
-    }, 4000);
+    }, BANNER_INTERVAL_MS);
 }
 
 function stopBannerAutoSlide() {
@@ -225,27 +306,33 @@ function stopBannerAutoSlide() {
 }
 
 async function loadFirebaseBanners() {
-    if (!bannerTrack) return;
+    if (!bannerTrack || isBannerFetching) return;
+
+    isBannerFetching = true;
 
     try {
         const snapshot = await db.collection('home_banner')
             .orderBy('createdAt', 'desc')
-            .limit(5)
+            .limit(BANNER_LIMIT)
             .get();
+
+        if (snapshot.empty) return;
 
         const fragment = document.createDocumentFragment();
 
         snapshot.forEach(doc => {
-            const data = doc.data();
+            if (loadedBannerIds.has(doc.id)) return;
 
+            const data = doc.data();
             if (!data.bannerLink) return;
+
+            loadedBannerIds.add(doc.id);
 
             const slide = document.createElement('div');
             slide.className = 'banner-slide';
 
             if (data.clickLink) {
                 slide.style.cursor = 'pointer';
-
                 slide.addEventListener('click', () => {
                     window.location.href = data.clickLink;
                 });
@@ -255,6 +342,7 @@ async function loadFirebaseBanners() {
             img.src = data.bannerLink;
             img.alt = 'Firebase Banner';
             img.loading = 'lazy';
+            img.decoding = 'async';
 
             slide.appendChild(img);
             fragment.appendChild(slide);
@@ -262,14 +350,15 @@ async function loadFirebaseBanners() {
 
         bannerTrack.appendChild(fragment);
     } catch (error) {
-        console.error('Error loading Firebase banners:', error);
+        logFirestoreError('Banners', error);
     } finally {
+        isBannerFetching = false;
         initBannerCarousel();
     }
 }
 
 /* ==========================================
-   POPULAR CATEGORIES
+   POPULAR CATEGORIES (STEP 1)
    Pagination + DocumentFragment + Retry
    ========================================== */
 async function loadCategories(isInitial = true) {
@@ -280,6 +369,7 @@ async function loadCategories(isInitial = true) {
     if (isInitial) {
         categoryLastVisible = null;
         hasMoreCategories = true;
+        loadedCategoryIds.clear();
     }
 
     isCategoryFetching = true;
@@ -296,7 +386,7 @@ async function loadCategories(isInitial = true) {
             query = query.startAfter(categoryLastVisible);
         }
 
-        const snapshot = await query.limit(10).get();
+        const snapshot = await query.limit(CATEGORY_PAGE_SIZE).get();
 
         if (isInitial) {
             categoryGrid.innerHTML = '';
@@ -319,12 +409,13 @@ async function loadCategories(isInitial = true) {
         categoryLastVisible =
             snapshot.docs[snapshot.docs.length - 1];
 
-        // Build category cards off-DOM first.
         const fragment = document.createDocumentFragment();
 
         snapshot.forEach(doc => {
-            const cat = doc.data();
+            if (loadedCategoryIds.has(doc.id)) return;
+            loadedCategoryIds.add(doc.id);
 
+            const cat = doc.data();
             const categoryName = cat.categoryName || 'Category';
             const slug = cat.categorySlug ||
                 categoryName.toLowerCase().replace(/\s+/g, '-');
@@ -342,7 +433,8 @@ async function loadCategories(isInitial = true) {
                     <img
                         src="${escapeHtml(cat.image || 'https://via.placeholder.com/70')}"
                         alt="${escapeHtml(categoryName)}"
-                        loading="lazy">
+                        loading="lazy"
+                        decoding="async">
                 </div>
                 <div class="category-name">
                     ${escapeHtml(categoryName)}
@@ -352,43 +444,31 @@ async function loadCategories(isInitial = true) {
             fragment.appendChild(card);
         });
 
-        // Add all category cards to the grid in one DOM operation.
         categoryGrid.appendChild(fragment);
 
-        hasMoreCategories = snapshot.docs.length === 10;
+        hasMoreCategories = snapshot.docs.length === CATEGORY_PAGE_SIZE;
 
         if (loadMoreCategoryContainer) {
             loadMoreCategoryContainer.style.display =
                 hasMoreCategories ? 'block' : 'none';
         }
     } catch (error) {
-        console.error('Error loading categories:', error);
+        logFirestoreError('Categories', error);
+
+        const oldError = categoryGrid.querySelector('.category-load-error');
+        if (oldError) oldError.remove();
+
+        const errorBox = createRetryBox(
+            'category-load-error',
+            'দুঃখিত, ক্যাটাগরি লোড হয়নি। আবার চেষ্টা করুন।',
+            () => loadCategories(isInitial)
+        );
 
         if (isInitial) {
             categoryGrid.innerHTML = '';
-
-            const errorBox = document.createElement('div');
-            errorBox.style.cssText =
-                'grid-column:1/-1;text-align:center;padding:20px;';
-
-            const message = document.createElement('p');
-            message.style.color = '#e53935';
-            message.textContent =
-                'দুঃখিত, ক্যাটাগরি লোড হয়নি। আবার চেষ্টা করুন।';
-
-            const retryBtn = document.createElement('button');
-            retryBtn.className = 'btn-load-more';
-            retryBtn.textContent = 'পুনরায় চেষ্টা করুন';
-
-            retryBtn.addEventListener('click', () => {
-                loadCategories(true);
-            });
-
-            errorBox.append(message, retryBtn);
-            categoryGrid.appendChild(errorBox);
-        } else {
-            console.error('Could not load the next category page.');
         }
+
+        categoryGrid.appendChild(errorBox);
     } finally {
         isCategoryFetching = false;
 
@@ -405,12 +485,9 @@ if (loadMoreCategoryBtn) {
 }
 
 /* ==========================================
-   POPULAR PRODUCTS
+   POPULAR PRODUCTS (STEP 2)
    Infinite Scroll + Pagination + Retry
    + DocumentFragment
-
-   Product images do not auto-slide.
-   Only the first product image is displayed.
    ========================================== */
 async function loadProducts(isInitial = true) {
     if (isProductFetching) return;
@@ -421,6 +498,7 @@ async function loadProducts(isInitial = true) {
         productLastVisible = null;
         hasMoreProducts = true;
         productLoadFailed = false;
+        loadedProductIds.clear();
     }
 
     isProductFetching = true;
@@ -434,7 +512,7 @@ async function loadProducts(isInitial = true) {
             query = query.startAfter(productLastVisible);
         }
 
-        const snapshot = await query.limit(20).get();
+        const snapshot = await query.limit(PRODUCT_PAGE_SIZE).get();
 
         if (isInitial) {
             productGrid.innerHTML = '';
@@ -442,6 +520,7 @@ async function loadProducts(isInitial = true) {
 
         if (snapshot.empty) {
             hasMoreProducts = false;
+            cleanupInfiniteScroll();
 
             if (isInitial) {
                 showMessage(productGrid, 'কোনো পণ্য পাওয়া যায়নি।');
@@ -453,12 +532,13 @@ async function loadProducts(isInitial = true) {
         productLastVisible =
             snapshot.docs[snapshot.docs.length - 1];
 
-        // Build all product cards off-DOM first.
         const fragment = document.createDocumentFragment();
 
         snapshot.forEach(doc => {
-            const p = doc.data();
+            if (loadedProductIds.has(doc.id)) return;
+            loadedProductIds.add(doc.id);
 
+            const p = doc.data();
             const productName = p.productName || 'Product';
             const slug = p.productSlug || doc.id;
 
@@ -466,7 +546,6 @@ async function loadProducts(isInitial = true) {
                 ? p.image.filter(Boolean)
                 : (p.image ? [p.image] : []);
 
-            // Show first image only; no image auto-slide.
             const currentImg =
                 images[0] || 'https://via.placeholder.com/200';
 
@@ -482,7 +561,6 @@ async function loadProducts(isInitial = true) {
                 discountPercent = Math.round(
                     ((oldPrice - currentPrice) / oldPrice) * 100
                 );
-
                 saving = oldPrice - currentPrice;
             }
 
@@ -508,6 +586,7 @@ async function loadProducts(isInitial = true) {
                         src="${escapeHtml(currentImg)}"
                         alt="${escapeHtml(productName)}"
                         loading="lazy"
+                        decoding="async"
                         class="prod-img">
                 </div>
 
@@ -538,59 +617,45 @@ async function loadProducts(isInitial = true) {
             `;
 
             const orderBtn = card.querySelector('.btn-order');
+            if (orderBtn) {
+                orderBtn.addEventListener('click', event => {
+                    event.stopPropagation();
+                    window.location.href = productUrl;
+                });
+            }
 
-            orderBtn.addEventListener('click', event => {
-                event.stopPropagation();
-                window.location.href = productUrl;
-            });
-
-            // Append each card to the fragment, not directly to the grid.
             fragment.appendChild(card);
         });
 
-        // Add all product cards to the grid in one DOM operation.
         productGrid.appendChild(fragment);
 
-        hasMoreProducts = snapshot.docs.length === 20;
+        hasMoreProducts = snapshot.docs.length === PRODUCT_PAGE_SIZE;
         productLoadFailed = false;
 
+        if (!hasMoreProducts) {
+            cleanupInfiniteScroll();
+        }
     } catch (error) {
-        console.error('Error loading products:', error);
-
+        logFirestoreError('Products', error);
         productLoadFailed = true;
 
-        const oldError = productGrid.querySelector(
-            '.product-load-error'
-        );
-
+        const oldError = productGrid.querySelector('.product-load-error');
         if (oldError) oldError.remove();
 
-        const errorBox = document.createElement('div');
-        errorBox.className = 'product-load-error';
-        errorBox.style.cssText =
-            'grid-column:1/-1;text-align:center;padding:20px;';
-
-        const message = document.createElement('p');
-        message.style.color = '#e53935';
-        message.textContent =
-            'দুঃখিত, পণ্য লোড করা সম্ভব হয়নি। আবার চেষ্টা করুন।';
-
-        const retryBtn = document.createElement('button');
-        retryBtn.className = 'btn-load-more';
-        retryBtn.textContent = 'পুনরায় চেষ্টা করুন';
-
-        retryBtn.addEventListener('click', () => {
-            errorBox.remove();
-
-            if (isInitial) {
-                loadProducts(true);
-            } else {
-                productLoadFailed = false;
-                loadProducts(false);
+        const errorBox = createRetryBox(
+            'product-load-error',
+            'দুঃখিত, পণ্য লোড করা সম্ভব হয়নি। আবার চেষ্টা করুন।',
+            () => {
+                if (isInitial) {
+                    loadProducts(true).then(() => {
+                        initInfiniteScroll();
+                    });
+                } else {
+                    productLoadFailed = false;
+                    loadProducts(false);
+                }
             }
-        });
-
-        errorBox.append(message, retryBtn);
+        );
 
         if (isInitial) {
             productGrid.innerHTML = '';
@@ -604,8 +669,8 @@ async function loadProducts(isInitial = true) {
 }
 
 /* ==========================================
-   YOUTUBE VIDEOS
-   Pagination + Retry
+   YOUTUBE VIDEOS (STEP 3)
+   Pagination + Lazy iframe + Retry
    ========================================== */
 async function loadYtVideos(isInitial = true) {
     if (isYtFetching) return;
@@ -615,6 +680,7 @@ async function loadYtVideos(isInitial = true) {
     if (isInitial) {
         ytLastVisible = null;
         hasMoreYtVideos = true;
+        loadedYtVideoIds.clear();
     }
 
     isYtFetching = true;
@@ -631,7 +697,7 @@ async function loadYtVideos(isInitial = true) {
             query = query.startAfter(ytLastVisible);
         }
 
-        const snapshot = await query.limit(10).get();
+        const snapshot = await query.limit(YT_PAGE_SIZE).get();
 
         if (isInitial) {
             ytVideosGrid.innerHTML = '';
@@ -656,6 +722,9 @@ async function loadYtVideos(isInitial = true) {
         const fragment = document.createDocumentFragment();
 
         snapshot.forEach(doc => {
+            if (loadedYtVideoIds.has(doc.id)) return;
+            loadedYtVideoIds.add(doc.id);
+
             const v = doc.data();
 
             const card = document.createElement('div');
@@ -670,6 +739,7 @@ async function loadYtVideos(isInitial = true) {
             thumbnail.alt = v.title || 'VIDEO';
             thumbnail.className = 'yt-thumb';
             thumbnail.loading = 'lazy';
+            thumbnail.decoding = 'async';
 
             const playButton = document.createElement('div');
             playButton.className = 'yt-play-btn';
@@ -701,23 +771,29 @@ async function loadYtVideos(isInitial = true) {
 
         ytVideosGrid.appendChild(fragment);
 
-        hasMoreYtVideos = snapshot.docs.length === 10;
+        hasMoreYtVideos = snapshot.docs.length === YT_PAGE_SIZE;
 
         if (loadMoreYtContainer) {
             loadMoreYtContainer.style.display =
                 hasMoreYtVideos ? 'block' : 'none';
         }
-
     } catch (error) {
-        console.error('Error loading YouTube videos:', error);
+        logFirestoreError('YouTube Videos', error);
+
+        const oldError = ytVideosGrid.querySelector('.yt-load-error');
+        if (oldError) oldError.remove();
+
+        const errorBox = createRetryBox(
+            'yt-load-error',
+            'ভিডিও লোড করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।',
+            () => loadYtVideos(isInitial)
+        );
 
         if (isInitial) {
-            showMessage(
-                ytVideosGrid,
-                'ভিডিও লোড করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।',
-                '#e53935'
-            );
+            ytVideosGrid.innerHTML = '';
         }
+
+        ytVideosGrid.appendChild(errorBox);
     } finally {
         isYtFetching = false;
 
@@ -766,7 +842,6 @@ function playYtVideo(element, embedLink) {
 
         element.innerHTML = '';
         element.appendChild(iframe);
-
     } catch (error) {
         console.error('Could not play YouTube video:', error);
     }
@@ -782,24 +857,47 @@ if (loadMoreYtBtn) {
    INFINITE SCROLL OBSERVER
    ========================================== */
 function initInfiniteScroll() {
-    if (!infiniteLoader || !('IntersectionObserver' in window)) {
+    if (infiniteScrollInitialized || !infiniteLoader || !hasMoreProducts) {
+        return;
+    }
+
+    infiniteScrollInitialized = true;
+
+    if (!('IntersectionObserver' in window)) {
         console.warn(
             'IntersectionObserver unavailable; using scroll fallback.'
         );
 
-        window.addEventListener('scroll', () => {
+        let ticking = false;
+        scrollFallbackHandler = () => {
             if (
-                window.innerHeight + window.scrollY >=
-                document.documentElement.scrollHeight - 300
+                ticking ||
+                isProductFetching ||
+                !hasMoreProducts ||
+                productLoadFailed
             ) {
-                loadProducts(false);
+                return;
             }
-        }, { passive: true });
 
+            ticking = true;
+            window.requestAnimationFrame(() => {
+                ticking = false;
+                if (
+                    window.innerHeight + window.scrollY >=
+                    document.documentElement.scrollHeight - 300
+                ) {
+                    loadProducts(false);
+                }
+            });
+        };
+
+        window.addEventListener('scroll', scrollFallbackHandler, {
+            passive: true
+        });
         return;
     }
 
-    const observer = new IntersectionObserver(entries => {
+    productObserver = new IntersectionObserver(entries => {
         if (
             entries.some(entry => entry.isIntersecting) &&
             !isProductFetching &&
@@ -809,27 +907,27 @@ function initInfiniteScroll() {
             loadProducts(false);
         }
     }, {
-        rootMargin: '200px'
+        rootMargin: '250px 0px'
     });
 
-    observer.observe(infiniteLoader);
+    productObserver.observe(infiniteLoader);
 }
 
 /* ==========================================
-   INITIALIZE APP
+   INITIALIZE APP (SEQUENTIAL LOADING)
    ========================================== */
-function initializeAppPage() {
+async function initializeAppPage() {
     if (appInitialized) return;
     appInitialized = true;
 
     initBannerCarousel();
 
-    loadFirebaseBanners();
-    loadCategories(true);
-    loadProducts(true);
-    loadYtVideos(true);
+    await loadCategories(true);
+    await loadProducts(true);
     initInfiniteScroll();
-    loadFooter();
+    await loadYtVideos(true);
+    await loadFirebaseBanners();
+    await loadFooter();
 }
 
 if (document.readyState === 'loading') {
