@@ -1,6 +1,3 @@
-// ==========================================
-// FIREBASE: শুধু PROMO CODE ও ORDER-এর জন্য
-// ==========================================
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 
 import {
@@ -24,18 +21,8 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-
-// ==========================================
-// CLOUDFLARE WORKER NOTIFICATION CONFIGURATION
-// এখানে কোনো Telegram Token, Chat ID বা Firebase Private Key রাখবেন না
-// ==========================================
-const WORKER_NOTIFICATION_URL = "https://YOUR_WORKER_SUBDOMAIN.workers.dev/api/order-notification";
-const WORKER_CLIENT_TOKEN = "YOUR_CLIENT_REQUEST_SECRET";
-
-// ==========================================
-// LOCAL STORAGE CONFIGURATION
-// Product page ও Cart page-এ একই Key ব্যবহার করবেন
-// ==========================================
+const WORKER_NOTIFICATION_URL = "https://order-notification.seraproduct.com/api/order-notification";
+const WORKER_CLIENT_TOKEN = "sSSJEKNprWJuct-SP-MA*%&৳GRL";
 const CART_STORAGE_KEY = "sera_product_cart";
 
 let cartProducts = [];
