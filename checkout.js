@@ -26,6 +26,13 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 // ==========================================
+// CLOUDFLARE WORKER NOTIFICATION CONFIGURATION
+// এখানে কোনো Telegram Token, Chat ID বা Firebase Private Key রাখবেন না
+// ==========================================
+const WORKER_NOTIFICATION_URL = "https://YOUR_WORKER_SUBDOMAIN.workers.dev/api/order-notification";
+const WORKER_CLIENT_TOKEN = "YOUR_CLIENT_REQUEST_SECRET";
+
+// ==========================================
 // LOCAL STORAGE CONFIGURATION
 // Product page ও Cart page-এ একই Key ব্যবহার করবেন
 // ==========================================
@@ -36,6 +43,7 @@ let deleteIndexTarget = null;
 let appliedDiscount = null;
 let createdOrderSnapshot = null;
 let isSubmittingOrder = false;
+const notifiedOrderIds = new Set();
 
 // ==========================================
 // DOM ELEMENTS
@@ -143,6 +151,58 @@ function getProductUnitPrice(product) {
 
   // কার্টে productPrice-এ পণ্যের মোট দাম সংরক্ষিত থাকে
   return totalPrice / quantity;
+}
+
+// ==========================================
+// TELEGRAM ORDER NOTIFICATION (NON-BLOCKING)
+// অর্ডার সেভ হওয়ার পর শুধু orderId Worker-এ পাঠাবে
+// ব্যর্থ হলেও Checkout Success Flow নষ্ট করবে না
+// ==========================================
+async function sendOrderNotification(orderId) {
+  if (!orderId || notifiedOrderIds.has(orderId)) return;
+
+  if (
+    !WORKER_NOTIFICATION_URL ||
+    WORKER_NOTIFICATION_URL.includes("YOUR_WORKER_SUBDOMAIN")
+  ) {
+    console.warn("Telegram Worker URL সেট করা হয়নি।");
+    return;
+  }
+
+  notifiedOrderIds.add(orderId);
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+  try {
+    const response = await fetch(WORKER_NOTIFICATION_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Checkout-Token": WORKER_CLIENT_TOKEN
+      },
+      body: JSON.stringify({ orderId }),
+      keepalive: true,
+      signal: controller.signal
+    });
+
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok || !data || data.success !== true) {
+      console.error("Telegram notification error:", {
+        status: response.status,
+        orderId,
+        response: data
+      });
+    }
+  } catch (error) {
+    console.error("Telegram notification request failed:", {
+      orderId,
+      error: error?.message || error
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 // ==========================================
@@ -817,6 +877,9 @@ async function submitOrderFlow(event) {
 
     // Order complete হওয়ার পর ডাবল-সাবমিশন বন্ধ থাকবে
     submitOrderBtn.disabled = true;
+
+    // Order Save ও Success Flow সম্পন্ন হওয়ার পর Telegram Notification পাঠানো হচ্ছে
+    await sendOrderNotification(finalOrderId);
 
   } catch (error) {
     console.error("Order Creation Error:", error);
