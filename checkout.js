@@ -22,7 +22,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const WORKER_NOTIFICATION_URL = "https://sera-product-order-notifier.support-seraproduct.workers.dev/api/order-notification";
-const WORKER_CLIENT_TOKEN = "sSSJEKNprWJuct-SP-MA*%&৳GRL";
+const WORKER_CLIENT_TOKEN = "Sera-2026-Checkout-9XkL2mQ8vR4tY7pZ";
 const CART_STORAGE_KEY = "sera_product_cart";
 
 let cartProducts = [];
