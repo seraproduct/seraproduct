@@ -21,7 +21,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-const WORKER_NOTIFICATION_URL = "https://order-notification.seraproduct.com/api/order-notification";
+const WORKER_NOTIFICATION_URL = "https://sera-product-order-notifier.support-seraproduct.workers.dev/api/order-notification";
 const WORKER_CLIENT_TOKEN = "sSSJEKNprWJuct-SP-MA*%&৳GRL";
 const CART_STORAGE_KEY = "sera_product_cart";
 
