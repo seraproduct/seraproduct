@@ -9,6 +9,12 @@ import {
   runTransaction
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
+import {
+  getDistricts,
+  getUpazilas,
+  getDivisionByDistrict
+} from "./location.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyBRSt2aoSJ-lumYAWGAXE6ncui7__TqJ4E",
   authDomain: "sera-product.firebaseapp.com",
@@ -32,6 +38,13 @@ let createdOrderSnapshot = null;
 let isSubmittingOrder = false;
 const notifiedOrderIds = new Set();
 
+// Location Selection State
+let allDistricts = [];
+let currentUpazilas = [];
+let selectedDivision = "";
+let selectedDistrict = "";
+let selectedUpazila = "";
+
 // ==========================================
 // DOM ELEMENTS
 // ==========================================
@@ -50,10 +63,24 @@ const checkoutForm = document.getElementById("checkout-form");
 const nameInput = document.getElementById("name");
 const phoneInput = document.getElementById("phone");
 const deliverySiteSelect = document.getElementById("delivery-site");
-const vibagInput = document.getElementById("vibag");
-const jelaInput = document.getElementById("jela");
-const thanaInput = document.getElementById("thana");
 const noteInput = document.getElementById("note");
+
+// Location Searchable Select Elements
+const jelaSelectContainer = document.getElementById("jela-select");
+const jelaInput = document.getElementById("jela");
+const jelaTriggerBtn = document.getElementById("jela-trigger");
+const jelaTextEl = document.getElementById("jela-text");
+const jelaDropdown = document.getElementById("jela-dropdown");
+const jelaSearchInput = document.getElementById("jela-search");
+const jelaOptionsList = document.getElementById("jela-options");
+
+const thanaSelectContainer = document.getElementById("thana-select");
+const thanaInput = document.getElementById("thana");
+const thanaTriggerBtn = document.getElementById("thana-trigger");
+const thanaTextEl = document.getElementById("thana-text");
+const thanaDropdown = document.getElementById("thana-dropdown");
+const thanaSearchInput = document.getElementById("thana-search");
+const thanaOptionsList = document.getElementById("thana-options");
 
 const promoInput = document.getElementById("promo-code");
 const applyPromoBtn = document.getElementById("apply-promo-btn");
@@ -139,6 +166,280 @@ function getProductUnitPrice(product) {
   // কার্টে productPrice-এ পণ্যের মোট দাম সংরক্ষিত থাকে
   return totalPrice / quantity;
 }
+
+// ==========================================
+// SEARCHABLE LOCATION SELECT
+// ==========================================
+function closeLocationDropdown(type) {
+  if (type === "jela" && jelaSelectContainer && jelaDropdown && jelaTriggerBtn) {
+    jelaSelectContainer.classList.remove("is-open");
+    jelaDropdown.classList.add("hidden");
+    jelaTriggerBtn.setAttribute("aria-expanded", "false");
+  }
+
+  if (type === "thana" && thanaSelectContainer && thanaDropdown && thanaTriggerBtn) {
+    thanaSelectContainer.classList.remove("is-open");
+    thanaDropdown.classList.add("hidden");
+    thanaTriggerBtn.setAttribute("aria-expanded", "false");
+  }
+}
+
+function closeAllLocationDropdowns() {
+  closeLocationDropdown("jela");
+  closeLocationDropdown("thana");
+}
+
+function filterLocationItems(items, query) {
+  const q = String(query || "").trim().toLowerCase();
+  if (!q) return items;
+
+  return items.filter(item =>
+    item.en.toLowerCase().includes(q) ||
+    item.bn.toLowerCase().includes(q)
+  );
+}
+
+function renderDistrictOptions(query = "") {
+  if (!jelaOptionsList) return;
+
+  const filtered = filterLocationItems(allDistricts, query);
+  jelaOptionsList.innerHTML = "";
+
+  if (filtered.length === 0) {
+    const emptyEl = document.createElement("li");
+    emptyEl.className = "searchable-select-empty";
+    emptyEl.textContent = "কোনো জেলা পাওয়া যায়নি";
+    jelaOptionsList.appendChild(emptyEl);
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+
+  filtered.forEach(district => {
+    const li = document.createElement("li");
+    li.className = "searchable-select-option";
+    li.setAttribute("role", "option");
+    li.dataset.en = district.en;
+    li.dataset.bn = district.bn;
+    li.textContent = `${district.en} (${district.bn})`;
+
+    if (selectedDistrict === district.en) {
+      li.classList.add("is-selected");
+      li.setAttribute("aria-selected", "true");
+    } else {
+      li.setAttribute("aria-selected", "false");
+    }
+
+    fragment.appendChild(li);
+  });
+
+  jelaOptionsList.appendChild(fragment);
+}
+
+function renderUpazilaOptions(query = "") {
+  if (!thanaOptionsList) return;
+
+  const filtered = filterLocationItems(currentUpazilas, query);
+  thanaOptionsList.innerHTML = "";
+
+  if (filtered.length === 0) {
+    const emptyEl = document.createElement("li");
+    emptyEl.className = "searchable-select-empty";
+    emptyEl.textContent = "কোনো থানা / উপজেলা পাওয়া যায়নি";
+    thanaOptionsList.appendChild(emptyEl);
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+
+  filtered.forEach(upazila => {
+    const li = document.createElement("li");
+    li.className = "searchable-select-option";
+    li.setAttribute("role", "option");
+    li.dataset.en = upazila.en;
+    li.dataset.bn = upazila.bn;
+    li.textContent = `${upazila.en} (${upazila.bn})`;
+
+    if (selectedUpazila === upazila.en) {
+      li.classList.add("is-selected");
+      li.setAttribute("aria-selected", "true");
+    } else {
+      li.setAttribute("aria-selected", "false");
+    }
+
+    fragment.appendChild(li);
+  });
+
+  thanaOptionsList.appendChild(fragment);
+}
+
+function resetUpazilaSelection(disableSelect = true) {
+  selectedUpazila = "";
+  currentUpazilas = [];
+
+  if (thanaInput) thanaInput.value = "";
+  if (thanaSearchInput) thanaSearchInput.value = "";
+  if (thanaOptionsList) thanaOptionsList.innerHTML = "";
+
+  if (thanaTriggerBtn) {
+    thanaTriggerBtn.disabled = disableSelect;
+    thanaTriggerBtn.classList.add("is-placeholder");
+  }
+
+  if (thanaTextEl) {
+    thanaTextEl.textContent = disableSelect
+      ? "আগে জেলা নির্বাচন করুন"
+      : "থানা / উপজেলা নির্বাচন করুন";
+  }
+
+  closeLocationDropdown("thana");
+}
+
+function selectDistrict(districtEn, districtBn) {
+  const isDistrictChanged = selectedDistrict !== districtEn;
+
+  selectedDistrict = districtEn;
+
+  const divisionObj = getDivisionByDistrict(districtEn);
+  selectedDivision = divisionObj ? divisionObj.en : "";
+
+  if (jelaInput) jelaInput.value = districtEn;
+  if (jelaTextEl) jelaTextEl.textContent = `${districtEn} (${districtBn})`;
+  if (jelaTriggerBtn) jelaTriggerBtn.classList.remove("is-placeholder");
+
+  closeLocationDropdown("jela");
+
+  if (isDistrictChanged) {
+    resetUpazilaSelection(true);
+
+    const loadedUpazilas = getUpazilas(districtEn);
+    currentUpazilas = loadedUpazilas;
+
+    if (loadedUpazilas.length > 0 && thanaTriggerBtn && thanaTextEl) {
+      thanaTriggerBtn.disabled = false;
+      thanaTextEl.textContent = "থানা / উপজেলা নির্বাচন করুন";
+      renderUpazilaOptions("");
+    }
+  }
+}
+
+function selectUpazila(upazilaEn, upazilaBn) {
+  selectedUpazila = upazilaEn;
+
+  if (thanaInput) thanaInput.value = upazilaEn;
+  if (thanaTextEl) thanaTextEl.textContent = `${upazilaEn} (${upazilaBn})`;
+  if (thanaTriggerBtn) thanaTriggerBtn.classList.remove("is-placeholder");
+
+  closeLocationDropdown("thana");
+}
+
+function initializeLocationSelectors() {
+  allDistricts = getDistricts();
+  selectedDivision = "";
+  selectedDistrict = "";
+  selectedUpazila = "";
+
+  if (jelaInput) jelaInput.value = "";
+  if (jelaTextEl) jelaTextEl.textContent = "জেলা নির্বাচন করুন";
+  if (jelaTriggerBtn) jelaTriggerBtn.classList.add("is-placeholder");
+
+  resetUpazilaSelection(true);
+  renderDistrictOptions("");
+}
+
+if (jelaTriggerBtn) {
+  jelaTriggerBtn.addEventListener("click", () => {
+    const isOpen = jelaSelectContainer?.classList.contains("is-open");
+
+    closeAllLocationDropdowns();
+
+    if (!isOpen && jelaSelectContainer && jelaDropdown) {
+      jelaSelectContainer.classList.add("is-open");
+      jelaDropdown.classList.remove("hidden");
+      jelaTriggerBtn.setAttribute("aria-expanded", "true");
+
+      if (jelaSearchInput) {
+        jelaSearchInput.value = "";
+        renderDistrictOptions("");
+        setTimeout(() => jelaSearchInput.focus(), 0);
+      }
+    }
+  });
+}
+
+if (thanaTriggerBtn) {
+  thanaTriggerBtn.addEventListener("click", () => {
+    if (thanaTriggerBtn.disabled || !selectedDistrict) return;
+
+    const isOpen = thanaSelectContainer?.classList.contains("is-open");
+
+    closeAllLocationDropdowns();
+
+    if (!isOpen && thanaSelectContainer && thanaDropdown) {
+      thanaSelectContainer.classList.add("is-open");
+      thanaDropdown.classList.remove("hidden");
+      thanaTriggerBtn.setAttribute("aria-expanded", "true");
+
+      if (thanaSearchInput) {
+        thanaSearchInput.value = "";
+        renderUpazilaOptions("");
+        setTimeout(() => thanaSearchInput.focus(), 0);
+      }
+    }
+  });
+}
+
+if (jelaSearchInput) {
+  jelaSearchInput.addEventListener("input", event => {
+    renderDistrictOptions(event.target.value);
+  });
+}
+
+if (thanaSearchInput) {
+  thanaSearchInput.addEventListener("input", event => {
+    renderUpazilaOptions(event.target.value);
+  });
+}
+
+if (jelaOptionsList) {
+  jelaOptionsList.addEventListener("click", event => {
+    const optionEl = event.target.closest(".searchable-select-option");
+    if (!optionEl) return;
+
+    selectDistrict(optionEl.dataset.en, optionEl.dataset.bn);
+  });
+}
+
+if (thanaOptionsList) {
+  thanaOptionsList.addEventListener("click", event => {
+    const optionEl = event.target.closest(".searchable-select-option");
+    if (!optionEl) return;
+
+    selectUpazila(optionEl.dataset.en, optionEl.dataset.bn);
+  });
+}
+
+document.addEventListener("click", event => {
+  if (
+    jelaSelectContainer &&
+    !jelaSelectContainer.contains(event.target)
+  ) {
+    closeLocationDropdown("jela");
+  }
+
+  if (
+    thanaSelectContainer &&
+    !thanaSelectContainer.contains(event.target)
+  ) {
+    closeLocationDropdown("thana");
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeAllLocationDropdowns();
+  }
+});
 
 // ==========================================
 // TELEGRAM ORDER NOTIFICATION (NON-BLOCKING)
@@ -269,6 +570,8 @@ function initializeCheckout() {
 
   if (lockedScreen) lockedScreen.classList.add("hidden");
   if (errorScreen) errorScreen.classList.add("hidden");
+
+  initializeLocationSelectors();
 
   cartProducts = readCartFromLocalStorage()
     .filter(product =>
@@ -684,9 +987,10 @@ function validateOrderForm() {
   const name = nameInput?.value.trim() || "";
   const phone = phoneInput?.value.trim() || "";
   const deliverySite = deliverySiteSelect?.value || "";
-  const vibag = vibagInput?.value.trim() || "";
-  const jela = jelaInput?.value.trim() || "";
-  const thana = thanaInput?.value.trim() || "";
+  const jela = (selectedDistrict || jelaInput?.value || "").trim();
+  const thana = (selectedUpazila || thanaInput?.value || "").trim();
+  const divisionObj = jela ? getDivisionByDistrict(jela) : null;
+  const vibag = (divisionObj?.en || selectedDivision || "").trim();
 
   if (!name) {
     showToast("আপনার নাম লিখুন।");
@@ -703,8 +1007,18 @@ function validateOrderForm() {
     return false;
   }
 
-  if (!vibag || !jela || !thana) {
-    showToast("বিভাগ, জেলা এবং থানা/উপজেলা লিখুন।");
+  if (!jela) {
+    showToast("জেলা নির্বাচন করুন।");
+    return false;
+  }
+
+  if (!thana) {
+    showToast("থানা / উপজেলা নির্বাচন করুন।");
+    return false;
+  }
+
+  if (!vibag) {
+    showToast("সঠিক জেলা নির্বাচন করুন।");
     return false;
   }
 
@@ -750,9 +1064,10 @@ async function submitOrderFlow(event) {
   const name = nameInput.value.trim();
   const phone = phoneInput.value.trim();
   const deliverySite = deliverySiteSelect.value;
-  const vibag = vibagInput.value.trim();
-  const jela = jelaInput.value.trim();
-  const thana = thanaInput.value.trim();
+  const jela = (selectedDistrict || jelaInput?.value || "").trim();
+  const thana = (selectedUpazila || thanaInput?.value || "").trim();
+  const divisionObj = getDivisionByDistrict(jela);
+  const vibag = (divisionObj?.en || selectedDivision || "").trim();
   const note = noteInput?.value.trim() || "";
 
   const { subtotal, deliveryCharge, discount, total } = recalculateTotals();
