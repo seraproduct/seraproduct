@@ -251,6 +251,124 @@ input:focus, select:focus, textarea:focus {
   border-color: var(--primary-color);
 }
 
+/* Searchable Location Select */
+.searchable-select {
+  position: relative;
+  width: 100%;
+}
+
+.searchable-select-trigger {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  background: #fff;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  outline: none;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.searchable-select-trigger:focus,
+.searchable-select.is-open .searchable-select-trigger {
+  border-color: var(--primary-color);
+}
+
+.searchable-select-trigger.is-placeholder .searchable-select-text {
+  color: var(--text-muted);
+}
+
+.searchable-select-trigger:disabled {
+  background: #f3f4f6;
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.searchable-select-text {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchable-select-arrow {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+}
+
+.searchable-select.is-open .searchable-select-arrow {
+  transform: rotate(180deg);
+}
+
+.searchable-select-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  z-index: 250;
+  overflow: hidden;
+}
+
+.searchable-select-search-wrap {
+  padding: 8px;
+  border-bottom: 1px solid var(--border-color);
+  background: #f9fafb;
+}
+
+.searchable-select-search {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.searchable-select-options {
+  list-style: none;
+  max-height: 220px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.searchable-select-option {
+  padding: 10px 12px;
+  font-size: 0.92rem;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.searchable-select-option:hover {
+  background: #fff7ed;
+  color: var(--primary-color);
+}
+
+.searchable-select-option.is-selected {
+  background: #ffedd5;
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.searchable-select-empty {
+  padding: 12px;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
 /* Promo Code */
 .promo-input-group {
   display: flex;
